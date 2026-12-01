@@ -1,91 +1,89 @@
-CREATE DATABASE IF NOT EXISTS arc_python;
-USE arc_python;
+DROP DATABASE IF EXISTS `arc_python`;
+CREATE DATABASE IF NOT EXISTS `arc_python` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+USE `arc_python`;
 
-CREATE TABLE IF NOT EXISTS `direccionnacional` (
-  `idDireccionNacional` int(11) NOT NULL AUTO_INCREMENT,
-  `NombreDireccion`     varchar(100) NOT NULL,
-  PRIMARY KEY (`idDireccionNacional`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-
-CREATE TABLE IF NOT EXISTS `regional` (
-  `idregional`              int(11) NOT NULL AUTO_INCREMENT,
-  `Nombre_regional`         varchar(100) NOT NULL,
-  `idDireccionNacional`     int(11) DEFAULT NULL,
-  PRIMARY KEY (`idregional`),
-  KEY `idDireccionNacional` (`idDireccionNacional`),
-  CONSTRAINT `FK_departamentos_direccionnacional` FOREIGN KEY (`idDireccionNacional`) REFERENCES `direccionnacional` (`idDireccionNacional`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-CREATE TABLE IF NOT EXISTS `centrossena` (
-  `idCentro`              int(11) NOT NULL AUTO_INCREMENT,
-  `NombreCentro`          varchar(100) NOT NULL DEFAULT '',
-  `Direccion`             varchar(100) NOT NULL DEFAULT '',
-  `idregional_fk`         int(11) NOT NULL,
-  PRIMARY KEY (`idCentro`),
-  CONSTRAINT `FK_centrossena_regional` FOREIGN KEY (`idregional_fk`) REFERENCES `regional` (`idregional`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
+-- Volcando estructura para tabla arc_python.cargos
+DROP TABLE IF EXISTS `cargos`;
 CREATE TABLE IF NOT EXISTS `cargos` (
   `id` int(25) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
   `descripcion` varchar(255) DEFAULT NULL,
-  `puede_evaluar` tinyint(1) NOT NULL DEFAULT 0,
-  `es_grupo_ficha` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla arc_python.cargos: ~7 rows (aproximadamente)
+INSERT INTO `cargos` (`id`, `nombre`, `descripcion`) VALUES
+	(1, 'Aseguramiento_calidad', NULL),
+	(2, 'coordinador de bienestar', NULL),
+	(3, 'Egresado', NULL),
+	(4, 'Aprendiz', NULL),
+	(5, 'Instructor', NULL),
+	(6, 'Intructor SENOVA', NULL),
+	(7, 'Subdirector', NULL);
+
+-- Volcando estructura para tabla arc_python.centrossena
+DROP TABLE IF EXISTS `centrossena`;
+CREATE TABLE IF NOT EXISTS `centrossena` (
+  `idCentro` int(11) NOT NULL AUTO_INCREMENT,
+  `NombreCentro` varchar(100) NOT NULL DEFAULT '',
+  `Direccion` varchar(100) NOT NULL DEFAULT '',
+  `idregional_fk` int(11) NOT NULL,
+  PRIMARY KEY (`idCentro`),
+  KEY `FK_centrossena_regional` (`idregional_fk`),
+  CONSTRAINT `FK_centrossena_regional` FOREIGN KEY (`idregional_fk`) REFERENCES `regional` (`idregional`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla arc_python.centrossena: ~0 rows (aproximadamente)
+
+-- Volcando estructura para tabla arc_python.direccionnacional
+DROP TABLE IF EXISTS `direccionnacional`;
+CREATE TABLE IF NOT EXISTS `direccionnacional` (
+  `idDireccionNacional` int(11) NOT NULL AUTO_INCREMENT,
+  `NombreDireccion` varchar(100) NOT NULL,
+  PRIMARY KEY (`idDireccionNacional`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla arc_python.direccionnacional: ~0 rows (aproximadamente)
+
+-- Volcando estructura para tabla arc_python.evaluaciones
+DROP TABLE IF EXISTS `evaluaciones`;
+CREATE TABLE IF NOT EXISTS `evaluaciones` (
+  `id_evaluacion` int(11) NOT NULL AUTO_INCREMENT,
+  `id_registrocalificado_fk` int(11) DEFAULT NULL,
+  `Columna 3` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id_evaluacion`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE IF NOT EXISTS `usuarios` (
-  `id` int(25) NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(100) DEFAULT NULL,
-  `apellidos` varchar(255) DEFAULT NULL,
-  `email` varchar(255) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `rol` enum('aseg. Calidad', 'evaluador') NOT NULL,
-  `idcargo_fk` int(25) NOT NULL,
-  `ficha` varchar(50) DEFAULT NULL,
-  `fecha` date NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_email` (`email`),
-  CONSTRAINT `fk_usuario_cargo` FOREIGN KEY (`idcargo_fk`) REFERENCES `cargos` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- Volcando datos para la tabla arc_python.evaluaciones: ~0 rows (aproximadamente)
 
+-- Volcando estructura para tabla arc_python.programascentros
+DROP TABLE IF EXISTS `programascentros`;
 CREATE TABLE IF NOT EXISTS `programascentros` (
   `idPrograma` int(11) NOT NULL AUTO_INCREMENT,
   `NombrePrograma` varchar(100) NOT NULL,
   `idCentro_fk` int(11) NOT NULL,
   PRIMARY KEY (`idPrograma`),
+  KEY `FK_programascentros_centrossena` (`idCentro_fk`),
   CONSTRAINT `FK_programascentros_centrossena` FOREIGN KEY (`idCentro_fk`) REFERENCES `centrossena` (`idCentro`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE IF NOT EXISTS `asignaciones` (
-  `idAsignacion` int(11) NOT NULL AUTO_INCREMENT,
-  `idRegistroCalificado` int(11) NOT NULL,
-  `idEvaluador` int(25) NOT NULL,
-  `FechaAsignacion` date NOT NULL,
-  `EstadoAsignacion` varchar(50) NOT NULL DEFAULT 'Pendiente',
-  PRIMARY KEY (`idAsignacion`),
-  UNIQUE KEY `uq_asignacion_eval` (`idRegistroCalificado`, `idEvaluador`),
-  CONSTRAINT `FK_asignaciones_registro` FOREIGN KEY (`idRegistroCalificado`) REFERENCES `registrocalificado` (`idRegistroCalificado`) ON UPDATE CASCADE,
-  CONSTRAINT `FK_asignaciones_evaluador` FOREIGN KEY (`idEvaluador`) REFERENCES `usuarios` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- Volcando datos para la tabla arc_python.programascentros: ~0 rows (aproximadamente)
 
-CREATE TABLE IF NOT EXISTS `evaluaciones` (
-  `idEvaluacion` int(11) NOT NULL AUTO_INCREMENT,
-  `idAsignacion` int(11) NOT NULL,
-  `idEvidencia` int(11) NOT NULL,
-  `idEscala` int(11) DEFAULT NULL,
-  `FechaEvaluacion` date NOT NULL,
-  `Observaciones` varchar(200) NOT NULL DEFAULT '',
-  `Estado` varchar(200) NOT NULL,
-  `calificacion_evidencia` decimal(5,2) NOT NULL,
-  PRIMARY KEY (`idEvaluacion`),
-  UNIQUE KEY `uq_eval_asignacion_evidencia` (`idAsignacion`, `idEvidencia`),
-  CONSTRAINT `FK_evaluaciones_asignacion` FOREIGN KEY (`idAsignacion`) REFERENCES `asignaciones` (`idAsignacion`) ON UPDATE CASCADE,
-  CONSTRAINT `FK_evaluaciones_evidencia` FOREIGN KEY (`idEvidencia`) REFERENCES `evidencias` (`id`) ON UPDATE CASCADE,
-  CONSTRAINT `FK_evaluaciones_escala` FOREIGN KEY (`idEscala`) REFERENCES `escalacalificacion` (`idEscala`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- Volcando estructura para tabla arc_python.regional
+DROP TABLE IF EXISTS `regional`;
+CREATE TABLE IF NOT EXISTS `regional` (
+  `idregional` int(11) NOT NULL AUTO_INCREMENT,
+  `Nombre_regional` varchar(100) NOT NULL,
+  `idDireccionNacional` int(11) DEFAULT NULL,
+  PRIMARY KEY (`idregional`),
+  KEY `idDireccionNacional` (`idDireccionNacional`),
+  CONSTRAINT `FK_departamentos_direccionnacional` FOREIGN KEY (`idDireccionNacional`) REFERENCES `direccionnacional` (`idDireccionNacional`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Volcando datos para la tabla arc_python.regional: ~0 rows (aproximadamente)
+
+-- Volcando estructura para tabla arc_python.registrocalificado
+DROP TABLE IF EXISTS `registrocalificado`;
 CREATE TABLE IF NOT EXISTS `registrocalificado` (
   `idRegistroCalificado` int(11) NOT NULL AUTO_INCREMENT,
   `codigoRegistro` varchar(100) NOT NULL,
@@ -93,54 +91,35 @@ CREATE TABLE IF NOT EXISTS `registrocalificado` (
   `FechaFin` date NOT NULL,
   `idPrograma` int(11) NOT NULL,
   PRIMARY KEY (`idRegistroCalificado`),
-  CONSTRAINT `uq_codigoRegistro` UNIQUE (`codigoRegistro`),
+  UNIQUE KEY `uq_codigoRegistro` (`codigoRegistro`),
+  KEY `FK_registrocalificado_programascentros` (`idPrograma`),
   CONSTRAINT `FK_registrocalificado_programascentros` FOREIGN KEY (`idPrograma`) REFERENCES `programascentros` (`idPrograma`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE IF NOT EXISTS `evaluaciones` (
-  `idEvaluacion` int(11) NOT NULL AUTO_INCREMENT,
-  `FechaEvaluacion` date NOT NULL,
-  `Observaciones` varchar(200) NOT NULL DEFAULT '',
-  `Estado` varchar(200) NOT NULL,
-  `calificacion_evidencia` decimal(5,0) NOT NULL,
-    `idRegistroCalificado` int(11) NOT NULL,
-  PRIMARY KEY (`idEvaluacion`),
-  CONSTRAINT `FK_evaluaciones_registrocalificado` FOREIGN KEY (`idRegistroCalificado`) REFERENCES `registrocalificado` (`idRegistroCalificado`) ON UPDATE CASCADE   
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- Volcando datos para la tabla arc_python.registrocalificado: ~0 rows (aproximadamente)
 
-CREATE TABLE IF NOT EXISTS `condiciones` (
-  `idCondicion` int(11) NOT NULL AUTO_INCREMENT,
-  `NombreCondicion` varchar(200) NOT NULL,
-  PRIMARY KEY (`idCondicion`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-CREATE TABLE IF NOT EXISTS `evidencias` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `NombreItem` varchar(150) NOT NULL,
-  `Descripcion` varchar(200) NOT NULL,
-  `idCondicion` int(11) NOT NULL,
+-- Volcando estructura para tabla arc_python.usuarios
+DROP TABLE IF EXISTS `usuarios`;
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `id` int(25) NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(100) DEFAULT NULL,
+  `apellidos` varchar(255) DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `rol` enum('aseg. Calidad','evaluador') NOT NULL,
+  `idcargo_fk` int(25) NOT NULL,
+  `ficha` varchar(50) DEFAULT NULL,
+  `fecha` date NOT NULL,
   PRIMARY KEY (`id`),
-  CONSTRAINT `FK_evidencias_condiciones` FOREIGN KEY (`idCondicion`) REFERENCES `condiciones` (`idCondicion`) ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  UNIQUE KEY `uq_email` (`email`),
+  KEY `fk_usuario_cargo` (`idcargo_fk`),
+  CONSTRAINT `fk_usuario_cargo` FOREIGN KEY (`idcargo_fk`) REFERENCES `cargos` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-
-
-CREATE TABLE IF NOT EXISTS `escalacalificacion` (
-  `idEscala` int(11) NOT NULL AUTO_INCREMENT,
-  `NombreEscala` varchar(100) NOT NULL DEFAULT '',
-  `ValorMinimo` decimal(5,0) NOT NULL,
-  `ValorMaximo` decimal(5,0) NOT NULL,
-  `Descripcion` varchar(200) NOT NULL DEFAULT '',
-  PRIMARY KEY (`idEscala`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-
-CREATE TABLE notas(
-    id          int(25) auto_increment not null,
-    usuario_id  int(25) not null,
-    titulo      varchar(255) not null,
-    descripcion mediumtext,
-    fecha       date not null,
-    CONSTRAINT pk_notas PRIMARY KEY(id),
-    CONSTRAINT fk_nota_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
-) ENGINE=InnoDb;
+-- Volcando datos para la tabla arc_python.usuarios: ~5 rows (aproximadamente)
+INSERT INTO `usuarios` (`id`, `nombre`, `apellidos`, `email`, `password`, `rol`, `idcargo_fk`, `ficha`, `fecha`) VALUES
+	(1, 'carlos', 'mulcue', 'carlos/@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 5, NULL, '2026-12-01'),
+	(2, 'sara', 'maeli', 'sara1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'aseg. Calidad', 1, NULL, '2026-12-01'),
+	(3, 'rene', 'iguita', 'rene1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 2, NULL, '2026-12-01'),
+	(4, 'sandra', 'ramirez', 'sandra1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 4, '3409218', '2026-12-01'),
+	(5, 'carla', 'jose', 'carla1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 4, '3409218', '2026-12-01');
