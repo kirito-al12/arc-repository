@@ -100,7 +100,7 @@ class Acciones:
     def menu_aseguramiento(self, usuario):
         while True:
             print(
-                "\n--- Menú Aseguramiento de la calidad ---\n"
+                "\n----- Menu Aseguramiento de la calidad ---\n"
                 "1) Añadir programa\n"
                 "2) Evaluaciones\n"
                 "3) Evaluadores\n"
@@ -108,13 +108,7 @@ class Acciones:
             )
             opcion = input("Elige una opción: ").strip()
 
-            if opcion == "1":
-                self.anadir_programa(usuario)
-            elif opcion == "2":
-                self.evaluaciones(usuario)
-            elif opcion == "3":
-                self.evaluadores(usuario)
-            elif opcion == "4":
+            if opcion == "4":
                 print("\nSesión cerrada.")
                 break
             else:
@@ -123,7 +117,7 @@ class Acciones:
     def menu_evaluador(self, usuario):
         while True:
             print(
-                "\n--- Menú Evaluador ---\n"
+                "\n----- Menu Evaluador ---\n"
                 "1) Ver evaluaciones asignadas\n"
                 "2) Cerrar sesión"
             )
@@ -137,14 +131,14 @@ class Acciones:
             else:
                 print("\nOpción no válida.")
 
-    def anadir_programa(self, usuario):
-        print("\n(Añadir programa: pendiente de implementar)")
+    # def anadir_programa(self, usuario):
+    #     print("\n(Añadir programa: pendiente de implementar)")
 
-    def evaluaciones(self, usuario):
-        print("\n(Evaluaciones: pendiente de implementar)")
+    # def evaluaciones(self, usuario):
+    #     print("\n(Evaluaciones: pendiente de implementar)")
 
-    def evaluadores(self, usuario):
-        print("\n(Evaluadores: pendiente de implementar)")
+    # def evaluadores(self, usuario):
+    #     print("\n(Evaluadores: pendiente de implementar)")
 
-    def ver_evaluaciones_asignadas(self, usuario):
-        print("\n(Evaluaciones asignadas: pendiente de implementar)")
+    # def ver_evaluaciones_asignadas(self, usuario):
+    #     print("\n(Evaluaciones asignadas: pendiente de implementar)")
