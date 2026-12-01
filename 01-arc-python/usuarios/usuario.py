@@ -6,7 +6,6 @@ connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
 
-
 class Usuario:
 
     def __init__(self, nombre="", apellidos="", email="", password="",
@@ -48,3 +47,9 @@ class Usuario:
         sql = "SELECT * FROM usuarios WHERE email = %s AND password = %s"
         cursor.execute(sql, (self.email, self._cifrar_password()))
         return cursor.fetchone()
+"""
+    def consultar_regional(self):
+        sql = "SELECT * FROM regional"
+        cursor.execute(sql)
+        return cursor.fetchall()
+"""

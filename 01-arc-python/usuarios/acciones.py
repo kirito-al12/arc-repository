@@ -21,11 +21,26 @@ class Acciones:
         apellidos = input("¿Cuáles son tus apellidos?: ").strip()
         email = input("Introduce tu email: ").strip()
         password = input("Introduce tu contraseña: ").strip()
+        
 
         if not (nombre and apellidos and email and password):
             print("\nTodos los campos son obligatorios.")
             return
+"""
+        #nuevo codigo para ingrsar regional y centro de formación
+        print("\nEscoje una regional:")
+        for id_regional, nombre_regional in modelo.regional.items():
+            print(f"{id_regional}) {nombre_regional}")
 
+        try:
+            idregional_fk = int(input("Regional: ").strip())
+        except ValueError:
+            print("\nLa regional debe ser un número de las que se muestran.")
+            return
+
+        print("\n Escoje un centro de formación")
+        #fin codigo
+"""
         # elegir rol
         print("\nElige tu rol:\n1) Aseguramiento de la calidad\n2) Evaluador")
         opcion_rol = input("Rol: ").strip()
