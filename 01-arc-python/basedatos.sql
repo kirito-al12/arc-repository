@@ -67,6 +67,34 @@ CREATE TABLE IF NOT EXISTS `registrocalificado` (
   CONSTRAINT `FK_registrocalificado_programascentros` FOREIGN KEY (`idPrograma`) REFERENCES `programascentros` (`idPrograma`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS `evaluaciones` (
+  `idEvaluacion` int(11) NOT NULL AUTO_INCREMENT,
+  `FechaEvaluacion` date NOT NULL,
+  `Observaciones` varchar(200) NOT NULL DEFAULT '',
+  `Estado` varchar(200) NOT NULL,
+  `calificacion_evidencia` decimal(5,0) NOT NULL,
+    `idRegistroCalificado` int(11) NOT NULL,
+  PRIMARY KEY (`idEvaluacion`),
+  CONSTRAINT `FK_evaluaciones_registrocalificado` FOREIGN KEY (`idRegistroCalificado`) REFERENCES `registrocalificado` (`idRegistroCalificado`) ON UPDATE CASCADE   
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `condiciones` (
+  `idCondicion` int(11) NOT NULL AUTO_INCREMENT,
+  `NombreCondicion` varchar(200) NOT NULL,
+  PRIMARY KEY (`idCondicion`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `evidencias` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `NombreItem` varchar(150) NOT NULL,
+  `Descripcion` varchar(200) NOT NULL,
+  `idCondicion` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `FK_evidencias_condiciones` FOREIGN KEY (`idCondicion`) REFERENCES `condiciones` (`idCondicion`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
 CREATE TABLE IF NOT EXISTS `escalacalificacion` (
   `idEscala` int(11) NOT NULL AUTO_INCREMENT,
   `NombreEscala` varchar(100) NOT NULL DEFAULT '',
