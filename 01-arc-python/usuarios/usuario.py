@@ -8,11 +8,13 @@ cursor = connect[1]
 
 class Usuario:
 
-    def __init__(self, nombre, apellidos, email, password):
+    def __init__(self, nombre, apellidos, email, password, rol, idcargo_fk):
         self.nombre = nombre
         self.apellidos = apellidos
         self.email = email
         self.password = password
+        self.rol = rol
+        self.idcargo_fk = idcargo_fk
 
     def registrar(self):
         fecha = datetime.date.today()

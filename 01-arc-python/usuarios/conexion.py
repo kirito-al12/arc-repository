@@ -5,7 +5,7 @@ def conectar():
         host="localhost",
         user="root",
         passwd="",
-        database="",
+        database="arc_python",
         port=3306
     )
 
