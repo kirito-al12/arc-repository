@@ -131,14 +131,14 @@ class Acciones:
             else:
                 print("\nOpción no válida.")
 
-    # def anadir_programa(self, usuario):
-    #     print("\n(Añadir programa: pendiente de implementar)")
+    # def anadir-programa(self, usuario):
+    #     print("\n()")
 
     # def evaluaciones(self, usuario):
-    #     print("\n(Evaluaciones: pendiente de implementar)")
+    #     print("\n()")
 
     # def evaluadores(self, usuario):
-    #     print("\n(Evaluadores: pendiente de implementar)")
+    #     print("\n()")
 
-    # def ver_evaluaciones_asignadas(self, usuario):
-    #     print("\n(Evaluaciones asignadas: pendiente de implementar)")
+    # def ver_evaluaciones-asignadas(self, usuario):
+    #     print("\n()")
