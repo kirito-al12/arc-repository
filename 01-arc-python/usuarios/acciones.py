@@ -26,7 +26,7 @@ class Acciones:
         if not (nombre and apellidos and email and password):
             print("\nTodos los campos son obligatorios.")
             return
-"""
+
         #nuevo codigo para ingrsar regional y centro de formación
         print("\nEscoje una regional:")
         for id_regional, nombre_regional in modelo.regional.items():
@@ -40,7 +40,7 @@ class Acciones:
 
         print("\n Escoje un centro de formación")
         #fin codigo
-"""
+
         # elegir rol
         print("\nElige tu rol:\n1) Aseguramiento de la calidad\n2) Evaluador")
         opcion_rol = input("Rol: ").strip()
