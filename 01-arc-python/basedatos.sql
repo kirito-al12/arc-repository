@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   CONSTRAINT `fk_usuario_cargo` FOREIGN KEY (`idcargo_fk`) REFERENCES `cargos` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS `programascentros` (
+  `idPrograma` int(11) NOT NULL AUTO_INCREMENT,
+  `NombrePrograma` varchar(100) NOT NULL,
+  `idCentro_fk` int(11) NOT NULL,
+  PRIMARY KEY (`idPrograma`),
+  CONSTRAINT `FK_programascentros_centrossena` FOREIGN KEY (`idCentro_fk`) REFERENCES `centrossena` (`idCentro`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `asignaciones` (
   `idAsignacion` int(11) NOT NULL AUTO_INCREMENT,
   `idRegistroCalificado` int(11) NOT NULL,
