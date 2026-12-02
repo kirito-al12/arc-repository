@@ -1,8 +1,9 @@
 import datetime
 import usuarios.usuario as modelo
 
-CARGO_ASEG_CALIDAD = 1
-CARGOS_EVALUADOR = {
+# Todos los cargos (ids de la tabla cargos)
+CARGOS = {
+    1: "Aseguramiento de Calidad",
     2: "Coordinador de bienestar",
     3: "Egresado",
     4: "Aprendiz",
@@ -10,59 +11,54 @@ CARGOS_EVALUADOR = {
     6: "Instructor SENOVA",
     7: "Subdirector",
 }
-CARGO_APRENDIZ = 4  
+CARGO_ASEG_CALIDAD = 1
+CARGO_APRENDIZ = 4  # solo el aprendiz escribe ficha
+
+
+def pedir_campo(mensaje):
+    """Repite la pregunta hasta que el usuario escriba algo."""
+    while True:
+        valor = input(mensaje).strip()
+        if valor:
+            return valor
+        print("\nEste campo es obligatorio.")
 
 
 class Acciones:
 
     def registro(self):
         print("\nRegistro de usuarios al sistema ARC")
-        nombre = input("¿Cuál es tu nombre?: ").strip()
-        apellidos = input("¿Cuáles son tus apellidos?: ").strip()
-        email = input("Introduce tu email: ").strip()
-        password = input("Introduce tu contraseña: ").strip()
+        nombre = pedir_campo("¿Cuál es tu nombre?: ")
+        apellidos = pedir_campo("¿Cuáles son tus apellidos?: ")
+        email = pedir_campo("Introduce tu email: ")
+        password = pedir_campo("Introduce tu contraseña: ")
 
-        if not (nombre and apellidos and email and password):
-            print("\nTodos los campos son obligatorios.")
-            return
+        # Elegir cargo (el rol se deduce del cargo)
+        print("\nElige tu cargo:")
+        for id_cargo, nombre_cargo in CARGOS.items():
+            print(f"{id_cargo}) {nombre_cargo}")
 
-        # elegir rol
-        print("\nElige tu rol:\n1) Aseguramiento de la calidad\n2) Evaluador")
-        opcion_rol = input("Rol: ").strip()
-
-        if opcion_rol == "1":
-            #para que calidad se salte el cargo y rol
-            rol = "aseg. Calidad"
-            idcargo_fk = CARGO_ASEG_CALIDAD
-            ficha = None
-
-        elif opcion_rol == "2":
-            rol = "evaluador"
-            print("\nElige tu cargo:")
-            for id_cargo, nombre_cargo in CARGOS_EVALUADOR.items():
-                print(f"{id_cargo}) {nombre_cargo}")
-
+        while True:
             try:
                 idcargo_fk = int(input("Cargo: ").strip())
             except ValueError:
                 print("\nEl cargo debe ser un número de los que se muestran.")
-                return
+                continue
 
-            if idcargo_fk not in CARGOS_EVALUADOR:
-                print("\nCargo no válido.")
-                return
+            if idcargo_fk in CARGOS:
+                break
+            print("\nCargo no válido.")
 
-            
-            ficha = None
-            if idcargo_fk == CARGO_APRENDIZ:
-                while True:
-                    ficha = input("Número de ficha: ").strip()
-                    if ficha:
-                        break
-                    print("\nLa ficha es obligatoria para aprendices.")
+        # Aseguramiento de calidad -> rol aseg. Calidad; los demás -> evaluador
+        if idcargo_fk == CARGO_ASEG_CALIDAD:
+            rol = "aseg. Calidad"
         else:
-            print("\nRol no válido. Debes elegir 1 o 2.")
-            return
+            rol = "evaluador"
+
+        # Solo el aprendiz escribe ficha; los demás quedan en NULL
+        ficha = None
+        if idcargo_fk == CARGO_APRENDIZ:
+            ficha = pedir_campo("Número de ficha: ")
 
         usuario = modelo.Usuario(nombre, apellidos, email, password, rol, idcargo_fk, ficha)
         resultado = usuario.registrar()
@@ -74,8 +70,8 @@ class Acciones:
 
     def login(self):
         print("\nIdentifícate en el sistema...")
-        email = input("Introduce tu email: ").strip()
-        password = input("Introduce tu contraseña: ").strip()
+        email = pedir_campo("Introduce tu email: ")
+        password = pedir_campo("Introduce tu contraseña: ")
 
         try:
             usuario = modelo.Usuario(email=email, password=password)
@@ -92,6 +88,7 @@ class Acciones:
             print("\nEmail o contraseña incorrectos.")
 
     def proximasAcciones(self, usuario):
+        # usuario[5] = rol
         if usuario[5] == "aseg. Calidad":
             self.menu_aseguramiento(usuario)
         else:
@@ -101,14 +98,20 @@ class Acciones:
         while True:
             print(
                 "\n----- Menu Aseguramiento de la calidad ---\n"
-                "1) añadir registro calificado.\n"
+                "1) Añadir registro calificado\n"
                 "2) Evaluaciones\n"
                 "3) Evaluadores\n"
                 "4) Cerrar sesión"
             )
             opcion = input("Elige una opción: ").strip()
 
-            if opcion == "4":
+            if opcion == "1":
+                self.anadir_registro_calificado(usuario)
+            elif opcion == "2":
+                self.evaluaciones(usuario)
+            elif opcion == "3":
+                self.evaluadores(usuario)
+            elif opcion == "4":
                 print("\nSesión cerrada.")
                 break
             else:
@@ -131,14 +134,15 @@ class Acciones:
             else:
                 print("\nOpción no válida.")
 
-    # def anadir-programa(self, usuario):
-    #     print("\n()")
+    # Pendientes de implementar
+    def anadir_registro_calificado(self, usuario):
+        print("\n(Añadir registro calificado: pendiente de implementar)")
 
-    # def evaluaciones(self, usuario):
-    #     print("\n()")
+    def evaluaciones(self, usuario):
+        print("\n(Evaluaciones: pendiente de implementar)")
 
-    # def evaluadores(self, usuario):
-    #     print("\n()")
+    def evaluadores(self, usuario):
+        print("\n(Evaluadores: pendiente de implementar)")
 
-    # def ver_evaluaciones-asignadas(self, usuario):
-    #     print("\n()")
+    def ver_evaluaciones_asignadas(self, usuario):
+        print("\n(Evaluaciones asignadas: pendiente de implementar)")
