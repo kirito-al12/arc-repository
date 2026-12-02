@@ -1,5 +1,7 @@
 import datetime
 import usuarios.usuario as modelo
+from registros_calificados.consultas import consultar_programas_por_centro
+from registros_calificados.fechas_alertas import calcular_fechas_registro
 
 # Todos los cargos (ids de la tabla cargos)
 CARGOS = {
@@ -81,8 +83,10 @@ class Acciones:
             return
 
         if login:
-            print(f"\nBienvenido {login[1]} ({login[5]}), "
-                  f"has ingresado correctamente el {datetime.date.today()}")
+            print(
+                f"\nBienvenido {login[1]} ({login[5]}), "
+                f"has ingresado correctamente el {datetime.date.today()}"
+            )
             self.proximasAcciones(login)
         else:
             print("\nEmail o contraseña incorrectos.")
@@ -98,20 +102,23 @@ class Acciones:
         while True:
             print(
                 "\n----- Menu Aseguramiento de la calidad ---\n"
-                "1) Añadir registro calificado\n"
-                "2) Evaluaciones\n"
-                "3) Evaluadores\n"
-                "4) Cerrar sesión"
+                "1) Consultar programas por centro y fechas RC\n"
+                "2) Añadir registro calificado\n"
+                "3) Evaluaciones\n"
+                "4) Evaluadores / Resultados\n"
+                "5) Cerrar sesión"
             )
             opcion = input("Elige una opción: ").strip()
 
             if opcion == "1":
-                self.anadir_registro_calificado(usuario)
+                self.consultar_programas(usuario)
             elif opcion == "2":
-                self.evaluaciones(usuario)
+                self.anadir_registro_calificado(usuario)
             elif opcion == "3":
-                self.evaluadores(usuario)
+                self.evaluaciones(usuario)
             elif opcion == "4":
+                self.evaluadores(usuario)
+            elif opcion == "5":
                 print("\nSesión cerrada.")
                 break
             else:
@@ -134,15 +141,34 @@ class Acciones:
             else:
                 print("\nOpción no válida.")
 
-    # Pendientes de implementar
+    def consultar_programas(self, usuario):
+        consultar_programas_por_centro()
+
     def anadir_registro_calificado(self, usuario):
-        print("\n(Añadir registro calificado: pendiente de implementar)")
+        print("\n--- Registro Calificado (Cálculo Automático) ---")
+        codigo = pedir_campo("Código del registro calificado: ")
+        while True:
+            texto_fecha = pedir_campo("Fecha de inicio (AAAA-MM-DD): ")
+            try:
+                fecha_inicio = datetime.date.fromisoformat(texto_fecha)
+                break
+            except ValueError:
+                print("\nFormato inválido. Usa AAAA-MM-DD (ejemplo: 2025-03-15).")
+
+        datos = calcular_fechas_registro(fecha_inicio)
+        print(f"\nCódigo RC:           {codigo}")
+        print(f"Fecha inicio:        {datos['fecha_inicio']}")
+        print(f"Fecha fin (7 años):  {datos['fecha_fin']}")
+        print(f"Próxima evaluación:  {datos['proxima_evaluacion']}")
+        print(f"Aviso renovación:    {datos['fecha_aviso_renovacion']}")
+        if datos["debe_avisar_renovacion"]:
+            print("[ALERTA] Ya está activo el aviso de renovación (1 año y 1 día antes del vencimiento).")
 
     def evaluaciones(self, usuario):
-        print("\n(Evaluaciones: pendiente de implementar)")
+        print("\n(Evaluaciones / Autoevaluación y evidencias: pendiente de conectar a autoevaluacion/)")
 
     def evaluadores(self, usuario):
-        print("\n(Evaluadores: pendiente de implementar)")
+        print("\n(Evaluadores / Reporte por evidencia y cargo: pendiente de conectar a autoevaluacion/reportes.py)")
 
     def ver_evaluaciones_asignadas(self, usuario):
-        print("\n(Evaluaciones asignadas: pendiente de implementar)")
+        print("\n(Evaluaciones asignadas: pendiente de conectar a evaluaciones/)")
