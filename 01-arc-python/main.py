@@ -6,12 +6,15 @@ Proyecto Python y MySQL de consola:
 - Si elegimos login, identifica al usuario y nos pregunta:
   crear nota, mostrar notas, borrar notas
 """
+import sys
+
 from usuarios import acciones
 
 print("""
 Acciones disponibles:
     - registro
     - login
+    - salir
 """)
 
 hazel = acciones.Acciones()
@@ -23,4 +26,8 @@ if accion == "registro":
 
 elif accion == "login":
     hazel.login()
+
+elif accion == "salir":
+    print("\nSaliendo del programa...")
+    sys.exit(0)
    
