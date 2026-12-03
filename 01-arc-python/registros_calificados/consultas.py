@@ -134,7 +134,7 @@ def consultar_programas_por_centro():
         if info["debe_avisar_renovacion"]:
             print(
                 f"\n[AVISO DE RENOVACIÓN] Debe gestionar la renovación del registro calificado "
-                f"(aviso activo desde {info['fecha_aviso_renovacion']}, 1 año y 1 día antes del vencimiento)."
+                f"(aviso activo desde {info['fecha_aviso_renovacion']}, 1 año antes del vencimiento)."
             )
         else:
             print(f"Aviso de renovación:    Se activa el {info['fecha_aviso_renovacion']} (1 año y 1 día antes de vencer).")

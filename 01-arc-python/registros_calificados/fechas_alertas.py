@@ -1,12 +1,12 @@
 from datetime import date, timedelta
 
 
-def sumar_anos(fecha: date, anos: int) -> date:
+def sumar_anos(fecha: date, anos: float) -> date:
     """Suma o resta años exactos (si cae en 29 de feb y no es bisiesto, usa el 28)."""
     try:
-        return fecha.replace(year=fecha.year + anos)
+        return fecha.replace(year=fecha.year + int(anos))
     except ValueError:
-        return fecha.replace(year=fecha.year + anos, day=28)
+        return fecha.replace(year=fecha.year + int(anos), day=28)
 
 
 def calcular_fechas_registro(fecha_inicio: date, fecha_actual: date | None = None) -> dict:
@@ -18,7 +18,7 @@ def calcular_fechas_registro(fecha_inicio: date, fecha_actual: date | None = Non
 
     # Evaluaciones cada 2 años dentro de la vigencia de 7 años
     fechas_evaluacion = [
-        sumar_anos(fecha_inicio, 2.5),
+        sumar_anos(fecha_inicio, 2),
         sumar_anos(fecha_inicio, 5),
         sumar_anos(fecha_inicio, 7),
     ]
