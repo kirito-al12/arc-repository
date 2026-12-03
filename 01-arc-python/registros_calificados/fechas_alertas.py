@@ -18,9 +18,9 @@ def calcular_fechas_registro(fecha_inicio: date, fecha_actual: date | None = Non
 
     # Evaluaciones cada 2 años dentro de la vigencia de 7 años
     fechas_evaluacion = [
-        sumar_anos(fecha_inicio, 2),
-        sumar_anos(fecha_inicio, 4),
-        sumar_anos(fecha_inicio, 6),
+        sumar_anos(fecha_inicio, 2.5),
+        sumar_anos(fecha_inicio, 5),
+        sumar_anos(fecha_inicio, 7),
     ]
 
     proxima_evaluacion = None

@@ -56,8 +56,8 @@ def consultar_programas_por_centro():
     try:
         # 1. Consultar centros
         cursor.execute(
-            "SELECT idCentro AS id_centro, NombreCentro AS nombre_centro "
-            "FROM centrossena ORDER BY NombreCentro"
+            "SELECT id_centro AS id_centro, nombre_centro AS nombre_centro "
+            "FROM centrossena ORDER BY nombre_centro"
         )
         centros = cursor.fetchall()
 
@@ -83,14 +83,14 @@ def consultar_programas_por_centro():
         cursor.execute(
             """
             SELECT
-                p.idPrograma      AS id_programa,
-                p.NombrePrograma  AS nombre_programa,
-                rc.codigoRegistro AS codigo_registro,
-                rc.FechaInicio    AS fecha_inicio
+                p.id_programa      AS id_programa,
+                p.nombre_programa  AS nombre_programa,
+                rc.codigo_registro AS codigo_registro,
+                rc.fecha_inicio    AS fecha_inicio
             FROM programascentros p
-            INNER JOIN registrocalificado rc ON p.idPrograma = rc.idPrograma
-            WHERE p.idCentro_fk = %s
-            ORDER BY p.NombrePrograma
+            INNER JOIN registrocalificado rc ON p.id_programa = rc.id_programa_fk
+            WHERE p.id_centro_fk = %s
+            ORDER BY p.nombre_programa
             """,
             (id_centro,),
         )
@@ -127,7 +127,7 @@ def consultar_programas_por_centro():
         print(f"Fecha de fin (7 años):  {info['fecha_fin']}")
 
         if info["proxima_evaluacion"]:
-            print(f"Próxima evaluación:     {info['proxima_evaluacion']} (cada 2 años)")
+            print(f"Próxima evaluación:     {info['proxima_evaluacion']} (cada 2.5 años)")
         else:
             print("Próxima evaluación:     Ciclos de evaluación de 2 años completados dentro de la vigencia.")
 

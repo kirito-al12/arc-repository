@@ -59,12 +59,12 @@ CREATE TABLE IF NOT EXISTS `evaluaciones` (
 -- Volcando estructura para tabla arc_python.programascentros
 DROP TABLE IF EXISTS `programascentros`;
 CREATE TABLE IF NOT EXISTS `programascentros` (
-  `idPrograma` int(11) NOT NULL AUTO_INCREMENT,
-  `NombrePrograma` varchar(100) NOT NULL,
-  `idCentro_fk` int(11) NOT NULL,
-  PRIMARY KEY (`idPrograma`),
-  KEY `FK_programascentros_centrossena` (`idCentro_fk`),
-  CONSTRAINT `FK_programascentros_centrossena` FOREIGN KEY (`idCentro_fk`) REFERENCES `centrossena` (`idCentro`) ON UPDATE CASCADE
+  `id_programa` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre_programa` varchar(100) NOT NULL,
+  `id_centro_fk` int(11) NOT NULL,
+  PRIMARY KEY (`id_programa`),
+  KEY `FK_programascentros_centrossena` (`id_centro_fk`),
+  CONSTRAINT `FK_programascentros_centrossena` FOREIGN KEY (`id_centro_fk`) REFERENCES `centrossena` (`id_centro`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Volcando datos para la tabla arc_python.programascentros: ~0 rows (aproximadamente)
@@ -89,11 +89,11 @@ CREATE TABLE IF NOT EXISTS `registrocalificado` (
   `codigoRegistro` varchar(100) NOT NULL,
   `FechaInicio` date NOT NULL,
   `FechaFin` date NOT NULL,
-  `idPrograma` int(11) NOT NULL,
+  `idPrograma_fk` int(11) NOT NULL,
   PRIMARY KEY (`idRegistroCalificado`),
   UNIQUE KEY `uq_codigoRegistro` (`codigoRegistro`),
-  KEY `FK_registrocalificado_programascentros` (`idPrograma`),
-  CONSTRAINT `FK_registrocalificado_programascentros` FOREIGN KEY (`idPrograma`) REFERENCES `programascentros` (`idPrograma`) ON UPDATE CASCADE
+  KEY `FK_registrocalificado_programascentros` (`idPrograma_fk`),
+  CONSTRAINT `FK_registrocalificado_programascentros` FOREIGN KEY (`idPrograma_fk`) REFERENCES `programascentros` (`id_programa`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Volcando datos para la tabla arc_python.registrocalificado: ~0 rows (aproximadamente)
