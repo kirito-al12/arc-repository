@@ -28,20 +28,20 @@ class Usuario:
 
         sql = (
             "INSERT INTO usuarios "
-            "(nombre, apellidos, email, password, rol, idcargo_fk, ficha, idcentro_fk, fecha) "
+            "(nombre, apellidos, email, password, rol, idcargo_fk, ficha, fecha, idcentro_fk) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
         )
         datos = (self.nombre, self.apellidos, self.email, self._cifrar_password(),
-                 self.rol, self.idcargo_fk, self.ficha, self.idcentro_fk, fecha)
+                 self.rol, self.idcargo_fk, self.ficha, fecha, self.idcentro_fk)
 
         try:
             cursor.execute(sql, datos)
             database.commit()
             return [cursor.rowcount, self]
         except Exception as e:
-             database.rollback()
-             print(f"\n(Detalle del error: {e})")  # p. ej. email repetido
-        return [0, self]
+            database.rollback()
+            print(f"\n(Detalle del error: {e})")  # p. ej. email repetido
+            return [0, self]
 
     def identificar(self):
         # Orden de columnas: 0 id, 1 nombre, 2 apellidos, 3 email,

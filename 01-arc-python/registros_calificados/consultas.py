@@ -24,6 +24,28 @@ def _obtener_conexion_y_cursor():
         return res, res.cursor(dictionary=True)
     return None, None
 
+def consultar_centros():
+    db, cursor = _obtener_conexion_y_cursor()
+    if not db or not cursor:
+        print("\nNo se pudo conectar a la base de datos.")
+        return []
+
+    try:
+        cursor.execute(
+           "SELECT id_centro AS id_centro, nombre_centro AS nombre_centro "
+               "FROM centrossena ORDER BY nombre_centro"
+        )
+        centros = cursor.fetchall()
+        return centros
+    except Exception as e:
+        print(f"\nError al consultar centros: {e}")
+        return []
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if db is not None:
+            db.close()
+
 
 def consultar_programas_por_centro():
     db, cursor = _obtener_conexion_y_cursor()
@@ -33,7 +55,10 @@ def consultar_programas_por_centro():
 
     try:
         # 1. Consultar centros
-        cursor.execute("SELECT id_centro, nombre_centro FROM centros ORDER BY nombre_centro")
+        cursor.execute(
+            "SELECT idCentro AS id_centro, NombreCentro AS nombre_centro "
+            "FROM centrossena ORDER BY NombreCentro"
+        )
         centros = cursor.fetchall()
 
         if not centros:
@@ -58,14 +83,14 @@ def consultar_programas_por_centro():
         cursor.execute(
             """
             SELECT
-                p.id_programa,
-                p.nombre_programa,
-                rc.codigo_registro,
-                rc.fecha_inicio
-            FROM programas p
-            INNER JOIN registros_calificados rc ON p.id_programa = rc.id_programa
-            WHERE p.id_centro = %s
-            ORDER BY p.nombre_programa
+                p.idPrograma      AS id_programa,
+                p.NombrePrograma  AS nombre_programa,
+                rc.codigoRegistro AS codigo_registro,
+                rc.FechaInicio    AS fecha_inicio
+            FROM programascentros p
+            INNER JOIN registrocalificado rc ON p.idPrograma = rc.idPrograma
+            WHERE p.idCentro_fk = %s
+            ORDER BY p.NombrePrograma
             """,
             (id_centro,),
         )

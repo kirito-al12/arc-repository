@@ -1,9 +1,8 @@
 import datetime
 import usuarios.usuario as modelo
-from registros_calificados.consultas import consultar_programas_por_centro
+from registros_calificados.consultas import consultar_centros, consultar_programas_por_centro
 from registros_calificados.fechas_alertas import calcular_fechas_registro
 
-# Todos los cargos (ids de la tabla cargos)
 CARGOS = {
     1: "Aseguramiento de Calidad",
     2: "Coordinador de bienestar",
@@ -35,6 +34,35 @@ class Acciones:
         email = pedir_campo("Introduce tu email: ")
         password = pedir_campo("Introduce tu contraseña: ")
 
+        centros = consultar_centros()
+        if not centros:
+            print("\nNo hay centros disponibles para el registro.")
+            return
+
+        print("\nElige tu centro:")
+        for centro in centros:
+            if isinstance(centro, dict):
+                id_centro = centro["id_centro"]
+                nombre_centro = centro["nombre_centro"]
+            else:
+                id_centro, nombre_centro = centro
+            print(f"{id_centro}) {nombre_centro}")
+
+        ids_centros = {
+            centro["id_centro"] if isinstance(centro, dict) else centro[0]
+            for centro in centros
+        }
+        while True:
+            try:
+                idcentro_fk = int(input("Centro: ").strip())
+            except ValueError:
+                print("\nEl centro debe ser un número de los que se muestran.")
+                continue
+
+            if idcentro_fk in ids_centros:
+                break
+            print("\nCentro no válido.")
+
         # Elegir cargo (el rol se deduce del cargo)
         print("\nElige tu cargo:")
         for id_cargo, nombre_cargo in CARGOS.items():
@@ -62,7 +90,10 @@ class Acciones:
         if idcargo_fk == CARGO_APRENDIZ:
             ficha = pedir_campo("Número de ficha: ")
 
-        usuario = modelo.Usuario(nombre, apellidos, email, password, rol, idcargo_fk, ficha)
+        usuario = modelo.Usuario(
+            nombre, apellidos, email, password, rol, idcargo_fk, ficha,
+            idcentro_fk=idcentro_fk,
+        )
         resultado = usuario.registrar()
 
         if resultado[0] >= 1:

@@ -110,14 +110,17 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `idcargo_fk` int(25) NOT NULL,
   `ficha` varchar(50) DEFAULT NULL,
   `fecha` date NOT NULL,
+  `idcentro_fk` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_email` (`email`),
   KEY `fk_usuario_cargo` (`idcargo_fk`),
-  CONSTRAINT `fk_usuario_cargo` FOREIGN KEY (`idcargo_fk`) REFERENCES `cargos` (`id`) ON UPDATE CASCADE
+  KEY `fk_usuario_centro` (`idcentro_fk`),
+  CONSTRAINT `fk_usuario_cargo` FOREIGN KEY (`idcargo_fk`) REFERENCES `cargos` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_usuario_centro` FOREIGN KEY (`idcentro_fk`) REFERENCES `centrossena` (`idCentro`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Volcando datos para la tabla arc_python.usuarios: ~5 rows (aproximadamente)
-INSERT INTO `usuarios` (`id`, `nombre`, `apellidos`, `email`, `password`, `rol`, `idcargo_fk`, `ficha`, `fecha`) VALUES
+INSERT INTO `usuarios` (`id`, `nombre`, `apellidos`, `email`, `password`, `rol`, `idcargo_fk`, `ficha`, `fecha`, `idcentro_fk`) VALUES
 	(1, 'carlos', 'mulcue', 'carlos/@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 5, NULL, '2026-12-01'),
 	(2, 'sara', 'maeli', 'sara1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'aseg. Calidad', 1, NULL, '2026-12-01'),
 	(3, 'rene', 'iguita', 'rene1@gmail.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'evaluador', 2, NULL, '2026-12-01'),
