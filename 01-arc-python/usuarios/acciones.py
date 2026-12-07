@@ -174,7 +174,7 @@ class Acciones:
                 print("\nOpción no válida.")
 
     def cargar_programa_nacional(self, usuario):
-        from direccion_general.carga_programas import cargar_programa_nivel_nacional
+        from direccion_general.cargar_programas import cargar_programa_nivel_nacional
         cargar_programa_nivel_nacional(usuario)
 
     def consultar_programas(self, usuario):
@@ -230,5 +230,5 @@ class Acciones:
         mostrar_reporte_calificaciones(self.evidencias_sesion)
 
     def ver_evaluaciones_asignadas(self, usuario):
-        from evaluaciones.valoracion import gestionar_valoraciones_evaluador
+        from evaluacion.valoracion import gestionar_valoraciones_evaluador
         gestionar_valoraciones_evaluador(usuario, self.evidencias_sesion)
