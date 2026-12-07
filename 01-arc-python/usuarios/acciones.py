@@ -132,9 +132,9 @@ class Acciones:
         while True:
             print(
                 "\n----- Menu Aseguramiento de la calidad ---\n"
-                "1) Consultar programas por centro y fechas RC\n"
+                "1) Consultar programas y fechas RC\n"
                 "2) Añadir registro calificado\n"
-                "3) Evaluaciones (Carga de evidencias y asignar cargos)\n"
+                "3) Evaluaciones \n"
                 "4) Evaluadores / Resultados\n"
                 "5) Cerrar sesión"
             )
