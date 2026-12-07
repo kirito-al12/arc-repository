@@ -63,7 +63,7 @@ def subir_programas_nivel_nacional(usuario):
                 print("\nEl archivo debe tener extensión .xlsx (ejemplo: programas_nacionales.xlsx).")
 
             programas_a_subir = _simular_programas_desde_xlsx(ruta_xlsx)
-            print(f"\nSimulación de lectura '{ruta_xlsx}' completada ({len(programas_a_subir)} programas detectados):")
+            print(f"\nlectura '{ruta_xlsx}' completada ({len(programas_a_subir)} programas detectados):")
             for idx, prog in enumerate(programas_a_subir, start=1):
                 print(f"  {idx}. {prog}")
 

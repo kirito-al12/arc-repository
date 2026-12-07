@@ -105,30 +105,31 @@ class Acciones:
             self.menu_evaluador(usuario)
 
     def menu_direccion_general(self, usuario):
-            while True:
-                print(
-                    "\n----- Menú Dirección General (Nivel Nacional) ---\n"
-                    "1) Subir programas a nivel nacional (individual o masivo .xlsx)\n"
-                    "2) Consultar programas existentes\n"
-                    "3) Cerrar sesión"
-                )
-                opcion = input("Elige una opción: ").strip()
+        while True:
+            print(
+                "\n----- Menú Dirección General (Nivel Nacional) ---\n"
+                "1) Subir programas a nivel nacional (individual o masivo .xlsx)\n"
+                "2) Consultar programas existentes\n"
+                "3) Cerrar sesión"
+            )
+            opcion = input("Elige una opción: ").strip()
 
-                if opcion == "1":
-                    self.subir_programas_nacionales(usuario)
-                elif opcion == "2":
-                    self.consultar_programas_nacionales(usuario)
-                elif opcion == "3":
-                    print("\nSesión cerrada.")
-                    break
-                else:
-                    print("\nOpción no válida.")
+            if opcion == "1":
+                self.subir_programas_nacionales(usuario)
+            elif opcion == "2":
+                self.consultar_programas_nacionales(usuario)
+            elif opcion == "3":
+                print("\nSesión cerrada.")
+                break
+            else:
+                print("\nOpción no válida.")
 
     def subir_programas_nacionales(self, usuario):
-        carga_programas.cargar_programa_nivel_nacional(usuario)
+        carga_programas.subir_programas_nivel_nacional(usuario)
 
     def consultar_programas_nacionales(self, usuario):
-        consultar_programas_por_centro()
+        carga_programas.consultar_programas_existentes()
+        
     def menu_aseguramiento(self, usuario):
         while True:
             print(
