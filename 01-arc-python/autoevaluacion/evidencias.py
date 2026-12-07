@@ -224,11 +224,11 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
 
     while True:
         _mostrar_lista_roles(roles, codigo_evid or str(id_evidencia or "Nueva"))
-        print("\nGestión de roles evaluadores:")
-        print("  1) Agregar rol")
-        print("  2) Quitar rol")
-        print("  3) Reemplazar rol")
-        print("  4) Confirmar roles y asignar evaluadores")
+        print("\nGestión de  evaluadores:")
+        print("  1) Agregar cargo")
+        print("  2) Quitar cargo")
+        print("  3) Reemplazar cargo")
+        print("  4) Confirmar cargos y asignar evaluadores")
         print("  0) Retroceder")
 
         op = _pedir_o_volver("Elige una opción: ")
@@ -243,9 +243,9 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
 
         elif op == "2":
             if not roles:
-                print("\nNo hay roles para quitar.")
+                print("\nNo hay cargos para quitar.")
                 continue
-            idx_q = _pedir_o_volver("Número del rol a quitar (o '0' para retroceder): ")
+            idx_q = _pedir_o_volver("Número del cargo a quitar (o '0' para retroceder): ")
             if idx_q is None:
                 continue
             if idx_q.isdigit() and 1 <= int(idx_q) <= len(roles):
@@ -256,9 +256,9 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
 
         elif op == "3":
             if not roles:
-                print("\nNo hay roles para reemplazar.")
+                print("\nNo hay cargos para reemplazar.")
                 continue
-            idx_r = _pedir_o_volver("Número del rol a reemplazar (o '0' para retroceder): ")
+            idx_r = _pedir_o_volver("Número del cargo a reemplazar (o '0' para retroceder): ")
             if idx_r is None:
                 continue
             if not idx_r.isdigit() or not (1 <= int(idx_r) <= len(roles)):
@@ -275,7 +275,7 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
 
         elif op == "4":
             if not roles:
-                print("\nDebes agregar al menos 1 rol para continuar.")
+                print("\nDebes agregar al menos 1 cargo para continuar.")
                 continue
             break
         else:
@@ -288,13 +288,13 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
 
         if not usuarios:
             print(f"\nNo hay usuarios registrados en BD con el cargo '{cargo}'.")
-            seguir = input("¿Deseas omitir este rol o escribir '0' para retroceder? (Enter para omitir / 0 para retroceder): ").strip()
+            seguir = input("¿Deseas omitir este cargo o escribir '0' para retroceder? (Enter para omitir / 0 para retroceder): ").strip()
             if seguir == "0":
                 return None
             continue
 
         while True:
-            print(f"\n=== USUARIOS CON EL ROL '{cargo}' ===")
+            print(f"\n=== USUARIOS CON EL CARGO '{cargo}' ===")
             for idx, u in enumerate(usuarios, start=1):
                 print(f"  {idx}) {u['nombre']}")
             print("  0) Retroceder")
