@@ -4,7 +4,6 @@ import direccion_general.cargar_programas as carga_programas
 import usuarios.usuario as modelo
 from registros_calificados.consultas import consultar_programas_por_centro
 from registros_calificados.fechas_alertas import calcular_fechas_registro
-from autoevaluacion.gestion import iniciar_autoevaluacion
 from autoevaluacion.evidencias import registrar_evidencia_documental
 
 # Todos los cargos (ids de la tabla cargos)
@@ -30,7 +29,6 @@ class Acciones:
     def __init__(self):
         # Almacén temporal en sesión para evidencias creadas en ejecución
         self.evidencias_sesion = []
-        self.autoevaluacion_activa = None
 
     def registro(self):
         print("\nRegistro de usuarios al sistema ARC")
@@ -136,7 +134,7 @@ class Acciones:
                 "\n----- Menu Aseguramiento de la calidad ---\n"
                 "1) Consultar programas por centro y fechas RC\n"
                 "2) Añadir registro calificado\n"
-                "3) Evaluaciones (Iniciar / Subir evidencias y asignar cargos)\n"
+                "3) Evaluaciones (Carga de evidencias y asignar cargos)\n"
                 "4) Evaluadores / Resultados\n"
                 "5) Cerrar sesión"
             )
@@ -181,29 +179,31 @@ class Acciones:
         consultar_programas_por_centro()
 
     def anadir_registro_calificado(self, usuario):
-            from registros_calificados.registro import anadir_registro_calificado
-            anadir_registro_calificado(usuario)
+        from registros_calificados.registro import anadir_registro_calificado
+        anadir_registro_calificado(usuario)
+
     def evaluaciones(self, usuario):
         while True:
             print(
                 "\n--- Gestión de Autoevaluación y Evidencias ---\n"
-                "1) Iniciar autoevaluación\n"
-                "2) Subir evidencia documental y asignar cargos (mín. 4)\n"
-                "3) Ver evidencias registradas en esta sesión\n"
-                "4) Volver"
+                "1) Carga evidencias documentales\n"
+                "2) Ver evidencias registradas en esta sesión\n"
+                "3) Volver"
             )
             op = input("Elige una opción: ").strip()
+
             if op == "1":
-                self.autoevaluacion_activa = iniciar_autoevaluacion(usuario)
-            elif op == "2":
                 registrar_evidencia_documental(self.evidencias_sesion)
-            elif op == "3":
+            elif op == "2":
                 if not self.evidencias_sesion:
                     print("\nAún no hay evidencias registradas.")
                 else:
                     for i, ev in enumerate(self.evidencias_sesion, start=1):
-                        print(f"{i}. [{ev['codigo']}] {ev['pregunta']} | Archivo: {ev['archivo']} | Cargos: {len(ev['cargos_asignados'])}")
-            elif op == "4":
+                        print(
+                            f"{i}. [{ev['codigo']}] {ev['condicion']} | "
+                            f"Archivo: {ev['archivo']} | Cargos: {len(ev['cargos_asignados'])}"
+                        )
+            elif op == "3":
                 break
             else:
                 print("\nOpción no válida.")

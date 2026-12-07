@@ -370,7 +370,14 @@ def registrar_evidencia_documental(evidencias_guardadas: list | None = None):
         print("\nNo se pudo conectar a la base de datos.")
         return None
 
-    id_eval, _ = _obtener_o_crear_evaluacion_activa(cursor)
+    ctx_eval = _obtener_contexto_evaluacion(cursor)
+    if ctx_eval is None:
+        cursor.close()
+        db.close()
+        return None
+
+    _imprimir_banner_contexto(ctx_eval)
+    id_eval = ctx_eval["id_evaluacion"]
 
     try:
         while True:
@@ -467,3 +474,130 @@ def registrar_evidencia_documental(evidencias_guardadas: list | None = None):
             cursor.close()
         if db is not None:
             db.close()
+
+def _elegir_numero(opciones: list[str], titulo: str, pregunta: str) -> int | None:
+    """Muestra una lista numerada y devuelve el índice elegido (None si retrocede)."""
+    while True:
+        print(f"\n=== {titulo} ===")
+        for i, texto in enumerate(opciones, start=1):
+            print(f"  {i}) {texto}")
+        print("  0) Retroceder")
+
+        sel = input(f"\n{pregunta} (o '0' para retroceder): ").strip()
+        if sel == "0" or sel.lower() in ("volver", "atras", "atrás"):
+            return None
+        if sel.isdigit() and 1 <= int(sel) <= len(opciones):
+            return int(sel) - 1
+        print("\nSelección no válida.")
+
+
+def _obtener_contexto_evaluacion(cursor) -> dict | None:
+    """
+    Paso previo a la carga de evidencias:
+    1) elegir el centro, 2) elegir el programa de ese centro (se muestra su
+    código de registro calificado) y 3) ubicar/crear la autoevaluación de ese RC.
+    """
+    if not cursor:
+        return None
+
+    try:
+        # 1. Centro
+        cursor.execute("SELECT id_centro, nombre_centro FROM centrossena ORDER BY nombre_centro")
+        centros = cursor.fetchall()
+        if not centros:
+            print("\nNo hay centros de formación registrados.")
+            return None
+
+        i = _elegir_numero(
+            [str(_leer(c, "nombre_centro", 1)) for c in centros],
+            "1. SELECCIONA EL CENTRO DE FORMACIÓN",
+            "Elige el número del centro",
+        )
+        if i is None:
+            return None
+        id_centro = _leer(centros[i], "id_centro", 0)
+        nombre_centro = str(_leer(centros[i], "nombre_centro", 1))
+
+        # 2. Programa (con su registro calificado)
+        cursor.execute(
+            """
+            SELECT pc.id_programa, pc.nombre_programa,
+                   rc.id_registro, rc.codigo_registro
+            FROM programascentros pc
+            INNER JOIN registrocalificado rc ON rc.id_programa_fk = pc.id_programa
+            WHERE pc.id_centro_fk = %s
+            ORDER BY pc.nombre_programa, rc.codigo_registro
+            """,
+            (id_centro,),
+        )
+        programas = cursor.fetchall()
+        if not programas:
+            print(f"\nNo hay programas con registro calificado en {nombre_centro}.")
+            input("Presiona Enter para volver...")
+            return None
+
+        i = _elegir_numero(
+            [
+                f"{_leer(p, 'nombre_programa', 1)}  |  RC: {_leer(p, 'codigo_registro', 3)}"
+                for p in programas
+            ],
+            f"2. PROGRAMAS DE {nombre_centro.upper()}",
+            "Elige el número del programa",
+        )
+        if i is None:
+            return None
+        prog = programas[i]
+        id_rc = _leer(prog, "id_registrocalificado", 2)
+        nombre_prog = str(_leer(prog, "nombre_programa", 1))
+        codigo_rc = str(_leer(prog, "codigo_registro", 3))
+
+        # 3. Autoevaluación de ese registro calificado (se crea si no existe)
+        cursor.execute(
+            """
+            SELECT id_evaluacion, estado
+            FROM evaluaciones
+            WHERE id_registrocalificado_fk = %s
+              AND COALESCE(estado, 'abierta') != 'cerrada'
+            ORDER BY id_evaluacion DESC
+            LIMIT 1
+            """,
+            (id_rc,),
+        )
+        fila = cursor.fetchone()
+        if fila:
+            id_eval = _leer(fila, "id_evaluacion", 0)
+            estado = _leer(fila, "estado", 1) or "abierta"
+        else:
+            cursor.execute(
+                """
+                INSERT INTO evaluaciones (id_registrocalificado_fk, nombre_evaluacion, estado)
+                VALUES (%s, %s, 'abierta')
+                """,
+                (id_rc, "Autoevaluación"),
+            )
+            id_eval = cursor.lastrowid
+            estado = "abierta"
+
+        return {
+            "id_evaluacion": id_eval,
+            "estado": estado,
+            "id_rc": id_rc,
+            "rc_info": codigo_rc,
+            "prog_info": nombre_prog,
+            "centro_info": nombre_centro,
+        }
+
+    except Exception as e:
+        print(f"\nError al seleccionar centro/programa: {e}")
+        return None
+
+
+def _imprimir_banner_contexto(ctx: dict | None):
+    if not ctx:
+        return
+    print("\n------------------------------------------------------------")
+    print(f"Centro         : {ctx['centro_info']}")
+    print(f"Programa       : {ctx['prog_info']}")
+    print(f"Registro Cal.  : {ctx['rc_info']}")
+    print(f"Autoevaluación : #{ctx['id_evaluacion']} ({ctx['estado']})")
+    print("------------------------------------------------------------")
