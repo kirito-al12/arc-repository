@@ -1,4 +1,4 @@
-from usuarios.acciones import pedir_campo
+from usuarios.sobras import pedir_campo
 
 CARGOS_PERMITIDOS = {
     1: "Instructor",

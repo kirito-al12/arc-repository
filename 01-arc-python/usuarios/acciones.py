@@ -1,4 +1,6 @@
 import datetime
+import usuarios.sobras as sobras
+import direccion_general.cargar_programas as carga_programas
 import usuarios.usuario as modelo
 from registros_calificados.consultas import consultar_programas_por_centro
 from registros_calificados.fechas_alertas import calcular_fechas_registro
@@ -22,14 +24,6 @@ CARGO_APRENDIZ = 4  # solo el aprendiz escribe ficha
 CARGO_DIR_GENERAL = 8
 
 
-def pedir_campo(mensaje):
-    """Repite la pregunta hasta que el usuario escriba algo."""
-    while True:
-        valor = input(mensaje).strip()
-        if valor:
-            return valor
-        print("\nEste campo es obligatorio.")
-
 
 class Acciones:
 
@@ -40,10 +34,10 @@ class Acciones:
 
     def registro(self):
         print("\nRegistro de usuarios al sistema ARC")
-        nombre = pedir_campo("¿Cuál es tu nombre?: ")
-        apellidos = pedir_campo("¿Cuáles son tus apellidos?: ")
-        email = pedir_campo("Introduce tu email: ")
-        password = pedir_campo("Introduce tu contraseña: ")
+        nombre = sobras.pedir_campo("¿Cuál es tu nombre?: ")
+        apellidos = sobras.pedir_campo("¿Cuáles son tus apellidos?: ")
+        email = sobras.pedir_campo("Introduce tu email: ")
+        password = sobras.pedir_campo("Introduce tu contraseña: ")
 
         print("\nElige tu cargo:")
         for id_cargo, nombre_cargo in CARGOS.items():
@@ -69,7 +63,7 @@ class Acciones:
 
         ficha = None
         if idcargo_fk == CARGO_APRENDIZ:
-            ficha = pedir_campo("Número de ficha: ")
+            ficha = sobras.pedir_campo("Número de ficha: ")
 
         usuario = modelo.Usuario(nombre, apellidos, email, password, rol, idcargo_fk, ficha)
         resultado = usuario.registrar()
@@ -81,8 +75,8 @@ class Acciones:
 
     def login(self):
         print("\nIdentifícate en el sistema...")
-        email = pedir_campo("Introduce tu email: ")
-        password = pedir_campo("Introduce tu contraseña: ")
+        email = sobras.pedir_campo("Introduce tu email: ")
+        password = sobras.pedir_campo("Introduce tu contraseña: ")
 
         try:
             usuario = modelo.Usuario(email=email, password=password)
@@ -111,25 +105,30 @@ class Acciones:
             self.menu_evaluador(usuario)
 
     def menu_direccion_general(self, usuario):
-        while True:
-            print(
-                "\n----- Menú Dirección General (Nivel Nacional) ---\n"
-                "1) Cargar programa a nivel nacional\n"
-                "2) Consultar programas por centro y fechas RC\n"
-                "3) Cerrar sesión"
-            )
-            opcion = input("Elige una opción: ").strip()
+            while True:
+                print(
+                    "\n----- Menú Dirección General (Nivel Nacional) ---\n"
+                    "1) Subir programas a nivel nacional (individual o masivo .xlsx)\n"
+                    "2) Consultar programas existentes\n"
+                    "3) Cerrar sesión"
+                )
+                opcion = input("Elige una opción: ").strip()
 
-            if opcion == "1":
-                self.cargar_programa_nacional(usuario)
-            elif opcion == "2":
-                self.consultar_programas(usuario)
-            elif opcion == "3":
-                print("\nSesión cerrada.")
-                break
-            else:
-                print("\nOpción no válida.")
+                if opcion == "1":
+                    self.subir_programas_nacionales(usuario)
+                elif opcion == "2":
+                    self.consultar_programas_nacionales(usuario)
+                elif opcion == "3":
+                    print("\nSesión cerrada.")
+                    break
+                else:
+                    print("\nOpción no válida.")
 
+    def subir_programas_nacionales(self, usuario):
+        carga_programas.cargar_programa_nivel_nacional(usuario)
+
+    def consultar_programas_nacionales(self, usuario):
+        consultar_programas_por_centro()
     def menu_aseguramiento(self, usuario):
         while True:
             print(
@@ -182,9 +181,9 @@ class Acciones:
 
     def anadir_registro_calificado(self, usuario):
         print("\n--- Registro Calificado (Cálculo Automático) ---")
-        codigo = pedir_campo("Código del registro calificado: ")
+        codigo = sobras.pedir_campo("Código del registro calificado: ")
         while True:
-            texto_fecha = pedir_campo("Fecha de inicio (AAAA-MM-DD): ")
+            texto_fecha = sobras.pedir_campo("Fecha de inicio (AAAA-MM-DD): ")
             try:
                 fecha_inicio = datetime.date.fromisoformat(texto_fecha)
                 break
