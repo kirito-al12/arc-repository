@@ -129,7 +129,7 @@ class Acciones:
 
     def consultar_programas_nacionales(self, usuario):
         carga_programas.consultar_programas_existentes()
-        
+
     def menu_aseguramiento(self, usuario):
         while True:
             print(
@@ -181,25 +181,8 @@ class Acciones:
         consultar_programas_por_centro()
 
     def anadir_registro_calificado(self, usuario):
-        print("\n--- Registro Calificado (Cálculo Automático) ---")
-        codigo = sobras.pedir_campo("Código del registro calificado: ")
-        while True:
-            texto_fecha = sobras.pedir_campo("Fecha de inicio (AAAA-MM-DD): ")
-            try:
-                fecha_inicio = datetime.date.fromisoformat(texto_fecha)
-                break
-            except ValueError:
-                print("\nFormato inválido. Usa AAAA-MM-DD (ejemplo: 2025-03-15).")
-
-        datos = calcular_fechas_registro(fecha_inicio)
-        print(f"\nCódigo RC:           {codigo}")
-        print(f"Fecha inicio:        {datos['fecha_inicio']}")
-        print(f"Fecha fin (7 años):  {datos['fecha_fin']}")
-        print(f"Próxima evaluación:  {datos['proxima_evaluacion']}")
-        print(f"Aviso renovación:    {datos['fecha_aviso_renovacion']}")
-        if datos["debe_avisar_renovacion"]:
-            print("[ALERTA] Ya está activo el aviso de renovación (1 año y 1 día antes del vencimiento).")
-
+            from registros_calificados.registro import anadir_registro_calificado
+            anadir_registro_calificado(usuario)
     def evaluaciones(self, usuario):
         while True:
             print(
