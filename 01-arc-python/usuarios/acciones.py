@@ -1,8 +1,11 @@
 import datetime
 import usuarios.usuario as modelo
-from registros_calificados.consultas import consultar_centros, consultar_programas_por_centro
+from registros_calificados.consultas import consultar_programas_por_centro
 from registros_calificados.fechas_alertas import calcular_fechas_registro
+from autoevaluacion.gestion import iniciar_autoevaluacion
+from autoevaluacion.evidencias import registrar_evidencia_documental
 
+# Todos los cargos (ids de la tabla cargos)
 CARGOS = {
     1: "Aseguramiento de Calidad",
     2: "Coordinador de bienestar",
@@ -11,9 +14,12 @@ CARGOS = {
     5: "Instructor",
     6: "Instructor SENOVA",
     7: "Subdirector",
+    8: "Dirección General",
 }
+
 CARGO_ASEG_CALIDAD = 1
 CARGO_APRENDIZ = 4  # solo el aprendiz escribe ficha
+CARGO_DIR_GENERAL = 8
 
 
 def pedir_campo(mensaje):
@@ -27,6 +33,11 @@ def pedir_campo(mensaje):
 
 class Acciones:
 
+    def __init__(self):
+        # Almacén temporal en sesión para evidencias creadas en ejecución
+        self.evidencias_sesion = []
+        self.autoevaluacion_activa = None
+
     def registro(self):
         print("\nRegistro de usuarios al sistema ARC")
         nombre = pedir_campo("¿Cuál es tu nombre?: ")
@@ -34,36 +45,6 @@ class Acciones:
         email = pedir_campo("Introduce tu email: ")
         password = pedir_campo("Introduce tu contraseña: ")
 
-        centros = consultar_centros()
-        if not centros:
-            print("\nNo hay centros disponibles para el registro.")
-            return
-
-        print("\nElige tu centro:")
-        for centro in centros:
-            if isinstance(centro, dict):
-                id_centro = centro["id_centro"]
-                nombre_centro = centro["nombre_centro"]
-            else:
-                id_centro, nombre_centro = centro
-            print(f"{id_centro}) {nombre_centro}")
-
-        ids_centros = {
-            centro["id_centro"] if isinstance(centro, dict) else centro[0]
-            for centro in centros
-        }
-        while True:
-            try:
-                idcentro_fk = int(input("Centro: ").strip())
-            except ValueError:
-                print("\nEl centro debe ser un número de los que se muestran.")
-                continue
-
-            if idcentro_fk in ids_centros:
-                break
-            print("\nCentro no válido.")
-
-        # Elegir cargo (el rol se deduce del cargo)
         print("\nElige tu cargo:")
         for id_cargo, nombre_cargo in CARGOS.items():
             print(f"{id_cargo}) {nombre_cargo}")
@@ -79,21 +60,18 @@ class Acciones:
                 break
             print("\nCargo no válido.")
 
-        # Aseguramiento de calidad -> rol aseg. Calidad; los demás -> evaluador
         if idcargo_fk == CARGO_ASEG_CALIDAD:
             rol = "aseg. Calidad"
+        elif idcargo_fk == CARGO_DIR_GENERAL:
+            rol = "direccion_general"
         else:
             rol = "evaluador"
 
-        # Solo el aprendiz escribe ficha; los demás quedan en NULL
         ficha = None
         if idcargo_fk == CARGO_APRENDIZ:
             ficha = pedir_campo("Número de ficha: ")
 
-        usuario = modelo.Usuario(
-            nombre, apellidos, email, password, rol, idcargo_fk, ficha,
-            idcentro_fk=idcentro_fk,
-        )
+        usuario = modelo.Usuario(nombre, apellidos, email, password, rol, idcargo_fk, ficha)
         resultado = usuario.registrar()
 
         if resultado[0] >= 1:
@@ -124,10 +102,33 @@ class Acciones:
 
     def proximasAcciones(self, usuario):
         # usuario[5] = rol
-        if usuario[5] == "aseg. Calidad":
+        rol = usuario[5]
+        if rol == "aseg. Calidad":
             self.menu_aseguramiento(usuario)
+        elif rol == "direccion_general":
+            self.menu_direccion_general(usuario)
         else:
             self.menu_evaluador(usuario)
+
+    def menu_direccion_general(self, usuario):
+        while True:
+            print(
+                "\n----- Menú Dirección General (Nivel Nacional) ---\n"
+                "1) Cargar programa a nivel nacional\n"
+                "2) Consultar programas por centro y fechas RC\n"
+                "3) Cerrar sesión"
+            )
+            opcion = input("Elige una opción: ").strip()
+
+            if opcion == "1":
+                self.cargar_programa_nacional(usuario)
+            elif opcion == "2":
+                self.consultar_programas(usuario)
+            elif opcion == "3":
+                print("\nSesión cerrada.")
+                break
+            else:
+                print("\nOpción no válida.")
 
     def menu_aseguramiento(self, usuario):
         while True:
@@ -135,7 +136,7 @@ class Acciones:
                 "\n----- Menu Aseguramiento de la calidad ---\n"
                 "1) Consultar programas por centro y fechas RC\n"
                 "2) Añadir registro calificado\n"
-                "3) Evaluaciones\n"
+                "3) Evaluaciones (Iniciar / Subir evidencias y asignar cargos)\n"
                 "4) Evaluadores / Resultados\n"
                 "5) Cerrar sesión"
             )
@@ -172,6 +173,10 @@ class Acciones:
             else:
                 print("\nOpción no válida.")
 
+    def cargar_programa_nacional(self, usuario):
+        from direccion_general.carga_programas import cargar_programa_nivel_nacional
+        cargar_programa_nivel_nacional(usuario)
+
     def consultar_programas(self, usuario):
         consultar_programas_por_centro()
 
@@ -196,10 +201,34 @@ class Acciones:
             print("[ALERTA] Ya está activo el aviso de renovación (1 año y 1 día antes del vencimiento).")
 
     def evaluaciones(self, usuario):
-        print("\n(Evaluaciones / Autoevaluación y evidencias: pendiente de conectar a autoevaluacion/)")
+        while True:
+            print(
+                "\n--- Gestión de Autoevaluación y Evidencias ---\n"
+                "1) Iniciar autoevaluación\n"
+                "2) Subir evidencia documental y asignar cargos (mín. 4)\n"
+                "3) Ver evidencias registradas en esta sesión\n"
+                "4) Volver"
+            )
+            op = input("Elige una opción: ").strip()
+            if op == "1":
+                self.autoevaluacion_activa = iniciar_autoevaluacion(usuario)
+            elif op == "2":
+                registrar_evidencia_documental(self.evidencias_sesion)
+            elif op == "3":
+                if not self.evidencias_sesion:
+                    print("\nAún no hay evidencias registradas.")
+                else:
+                    for i, ev in enumerate(self.evidencias_sesion, start=1):
+                        print(f"{i}. [{ev['codigo']}] {ev['pregunta']} | Archivo: {ev['archivo']} | Cargos: {len(ev['cargos_asignados'])}")
+            elif op == "4":
+                break
+            else:
+                print("\nOpción no válida.")
 
     def evaluadores(self, usuario):
-        print("\n(Evaluadores / Reporte por evidencia y cargo: pendiente de conectar a autoevaluacion/reportes.py)")
+        from autoevaluacion.reportes import mostrar_reporte_calificaciones
+        mostrar_reporte_calificaciones(self.evidencias_sesion)
 
     def ver_evaluaciones_asignadas(self, usuario):
-        print("\n(Evaluaciones asignadas: pendiente de conectar a evaluaciones/)")
+        from evaluaciones.valoracion import gestionar_valoraciones_evaluador
+        gestionar_valoraciones_evaluador(usuario, self.evidencias_sesion)
