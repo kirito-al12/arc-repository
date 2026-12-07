@@ -144,7 +144,11 @@ def _seleccionar_cargo_evaluador_por_numero(cursor, titulo: str = "CARGOS EVALUA
         print("\nOpción no válida. Escribe solo el número del cargo o '0' para retroceder.")
 
 
-def _obtener_evaluacion_activa(cursor):
+def _obtener_o_crear_evaluacion_activa(cursor):
+    """
+    Busca una evaluación abierta/en_proceso. Si no hay ninguna, toma la última
+    registrada o intenta crear una por defecto para no perder las asignaciones.
+    """
     try:
         cursor.execute(
             """
@@ -158,8 +162,27 @@ def _obtener_evaluacion_activa(cursor):
         fila = cursor.fetchone()
         if fila:
             return _leer(fila, "id_evaluacion", 0), _leer(fila, "nombre_evaluacion", 1)
-    except Exception:
-        pass
+
+        cursor.execute("SELECT id_evaluacion, nombre_evaluacion FROM evaluaciones ORDER BY id_evaluacion DESC LIMIT 1")
+        fila = cursor.fetchone()
+        if fila:
+            return _leer(fila, "id_evaluacion", 0), _leer(fila, "nombre_evaluacion", 1)
+
+        cursor.execute("SELECT * FROM registrocalificado LIMIT 1")
+        rc = cursor.fetchone()
+        if rc:
+            id_rc = _leer(rc, "id_registrocalificado", 0)
+            cursor.execute(
+                """
+                INSERT INTO evaluaciones (id_registrocalificado_fk, nombre_evaluacion, estado)
+                VALUES (%s, 'Autoevaluación Inicial', 'abierta')
+                """,
+                (id_rc,),
+            )
+            return cursor.lastrowid, "Autoevaluación Inicial"
+    except Exception as e:
+        print(f"[Aviso evaluación] {e}")
+
     return None, None
 
 
@@ -294,22 +317,35 @@ def _solicitar_cargos_asignados(cursor=None, id_evaluacion=None, id_evidencia=No
             if numero_ficha is None:
                 return None
 
-        if cursor and id_evaluacion is not None and id_evidencia is not None and id_usuario_elegido is not None:
-            try:
-                cursor.execute(
-                    """
-                    INSERT INTO asignaciones_evaluacion (
-                        id_evaluacion_fk, id_evidencia_fk, id_usuario_fk,
-                        numero_ficha, estado_asignacion
+        if cursor and id_evidencia is not None and id_usuario_elegido is not None:
+            if id_evaluacion is None:
+                print(f"[Aviso] No hay evaluación en 'evaluaciones' para vincular la asignación de {nombre_evaluador}.")
+            else:
+                try:
+                    cursor.execute(
+                        """
+                        INSERT INTO asignaciones_evaluacion (
+                            id_evaluacion_fk, id_evidencia_fk, id_usuario_fk,
+                            numero_ficha, estado_asignacion
+                        )
+                        VALUES (%s, %s, %s, %s, 'pendiente')
+                        ON DUPLICATE KEY UPDATE
+                            numero_ficha = VALUES(numero_ficha),
+                            estado_asignacion = 'pendiente'
+                        """,
+                        (id_evaluacion, id_evidencia, id_usuario_elegido, numero_ficha),
                     )
-                    VALUES (%s, %s, %s, %s, 'pendiente')
-                    ON DUPLICATE KEY UPDATE
-                        numero_ficha = VALUES(numero_ficha)
-                    """,
-                    (id_evaluacion, id_evidencia, id_usuario_elegido, numero_ficha),
-                )
-            except Exception as e:
-                print(f"[Aviso] No se guardó en BD la asignación de {nombre_evaluador}: {e}")
+                    print(
+                        f"  [BD] Asignación guardada (eval={id_evaluacion}, evid={id_evidencia}, "
+                        f"user={id_usuario_elegido}, filas={cursor.rowcount})"
+                    )
+                except Exception as e:
+                    print(f"[ERROR SQL al guardar asignación de {nombre_evaluador}]: {e}")
+        else:
+            print(
+                f"[Aviso] Faltan datos para guardar en BD "
+                f"(id_evaluacion={id_evaluacion}, id_evidencia={id_evidencia}, id_usuario={id_usuario_elegido})"
+            )
 
         asignaciones.append({
             "cargo": cargo,
@@ -334,7 +370,7 @@ def registrar_evidencia_documental(evidencias_guardadas: list | None = None):
         print("\nNo se pudo conectar a la base de datos.")
         return None
 
-    id_eval, _ = _obtener_evaluacion_activa(cursor)
+    id_eval, _ = _obtener_o_crear_evaluacion_activa(cursor)
 
     try:
         while True:
