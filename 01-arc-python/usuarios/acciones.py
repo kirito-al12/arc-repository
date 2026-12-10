@@ -107,16 +107,19 @@ class Acciones:
             print(
                 "\n----- Menú Dirección General (Nivel Nacional) ---\n"
                 "1) Subir programas a nivel nacional (individual o masivo .xlsx)\n"
-                "2) Consultar programas existentes\n"
-                "3) Cerrar sesión"
+                "2) Actualizar programas existentes\n"
+                "3) Consultar programas existentes\n"
+                "4) Cerrar sesión"
             )
             opcion = input("Elige una opción: ").strip()
 
             if opcion == "1":
                 self.subir_programas_nacionales(usuario)
             elif opcion == "2":
-                self.consultar_programas_nacionales(usuario)
+                self.actualizar_programas_nacionales(usuario)
             elif opcion == "3":
+                self.consultar_programas_nacionales(usuario)
+            elif opcion == "4":
                 print("\nSesión cerrada.")
                 break
             else:
@@ -124,6 +127,9 @@ class Acciones:
 
     def subir_programas_nacionales(self, usuario):
         carga_programas.subir_programas_nivel_nacional(usuario)
+
+    def actualizar_programas_nacionales(self, usuario):
+        carga_programas.actualizar_programas_nacionales(usuario)
 
     def consultar_programas_nacionales(self, usuario):
         carga_programas.consultar_programas_existentes()
